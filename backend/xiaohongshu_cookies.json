@@ -1,0 +1,16 @@
+[
+  {"name":"a1","value":"19d9a99735c7oybdsw31uybagdpteusfi2d11z8bw50000313705","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"ets","value":"1776426006970","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"gid","value":"yjfjDqdJqyiYyjfjDqfD0Sq042yi8Vu2hUv8WDUCkCul8h28YfD40x888J48KYJ8qfSDSdf2","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"unread","value":"%7B%22ub%22%3A%2269e21dde000000001b003d79%22%2C%22ue%22%3A%2269da2d76000000002301697d%22%2C%22uc%22%3A20%7D","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"webBuild","value":"6.7.0","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"webId","value":"234e659ded2ea29957532cfa9ce4b9a2","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"xsecappid","value":"xhs-pc-web","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"abRequestId","value":"234e659ded2ea29957532cfa9ce4b9a2","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"acw_tc","value":"0a8f044e17765133168624443e35d89f912e702acc23a669aac084b8335d80","domain":"www.xiaohongshu.com","path":"/","httpOnly":false,"secure":true,"session":false},
+  {"name":"web_session","value":"04006973f4a903bd93613c3bd63b4b7be22f5d","domain":".xiaohongshu.com","path":"/","httpOnly":true,"secure":true,"session":false},
+  {"name":"id_token","value":"VjEAAHYhH7frYFcaVe7yOg/0zNtGMn1Rxewand8L63e9DvfI8ykQSV8VGDtuiIALdnRBDXc5XuD636xw8d9zBO2JhW3BaAEfIQayAYTxbHtO62avO1FJkPe1N4KYWYyMzQt0xZx3","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":true,"session":false},
+  {"name":"websectiga","value":"2845367ec3848418062e761c09db7caf4e8b79d132ccdd1a4f8e64a11d0cac0d","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"sec_poison_id","value":"8e983626-f735-4998-8804-e16200027c49","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false},
+  {"name":"loadts","value":"1776513950453","domain":".xiaohongshu.com","path":"/","httpOnly":false,"secure":false,"session":false}
+]

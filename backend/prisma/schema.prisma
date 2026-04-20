@@ -1,0 +1,400 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String          @id @default(cuid())
+  email             String          @unique
+  password          String
+  name              String
+  emailVerified     Boolean         @default(false)
+  loginFailCount    Int             @default(0)
+  lockedUntil       DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  familyMemberships FamilyMember[]
+  notifications     Notification[]
+  preferences       UserPreference?
+}
+
+model FamilySpace {
+  id        String         @id @default(cuid())
+  name      String
+  createdAt DateTime       @default(now())
+  members   FamilyMember[]
+  children  Child[]
+  invites   FamilyInvite[]
+}
+
+model FamilyMember {
+  id            String      @id @default(cuid())
+  userId        String
+  familySpaceId String
+  role          FamilyRole  @default(MEMBER)
+  lastActiveAt  DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id])
+  familySpace   FamilySpace @relation(fields: [familySpaceId], references: [id])
+  @@unique([userId, familySpaceId])
+}
+
+enum FamilyRole {
+  ADMIN
+  MEMBER
+}
+
+model FamilyInvite {
+  id            String      @id @default(cuid())
+  familySpaceId String
+  token         String      @unique @default(cuid())
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime    @default(now())
+  familySpace   FamilySpace @relation(fields: [familySpaceId], references: [id])
+}
+
+model Child {
+  id              String             @id @default(cuid())
+  familySpaceId   String
+  name            String
+  birthDate       DateTime
+  gender          Gender
+  avatar          String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  familySpace     FamilySpace        @relation(fields: [familySpaceId], references: [id])
+  growthRecords   GrowthRecord[]
+  dailyLogs       DailyLog[]
+  vaccines        VaccineRecord[]
+  milestones      Milestone[]
+  medicalRecords  MedicalRecord[]
+  allergies       AllergyProfile[]
+  reminders       Reminder[]
+  reports         GrowthReport[]
+  insights        ProactiveInsight[]
+  memory          ChildMemory?
+  sceneHistories  SceneHistory[]
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+model GrowthRecord {
+  id          String   @id @default(cuid())
+  childId     String
+  date        DateTime
+  height      Float?
+  weight      Float?
+  headCirc    Float?
+  heightPct   Float?
+  weightPct   Float?
+  headCircPct Float?
+  note        String?
+  createdAt   DateTime @default(now())
+  createdBy   String
+  child       Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+model DailyLog {
+  id        String    @id @default(cuid())
+  childId   String
+  type      LogType
+  startTime DateTime
+  endTime   DateTime?
+  data      Json
+  note      String?
+  createdAt DateTime  @default(now())
+  createdBy String
+  child     Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+enum LogType {
+  FEED
+  SLEEP
+  DIAPER
+  MOOD
+}
+
+model VaccineRecord {
+  id          String        @id @default(cuid())
+  childId     String
+  name        String
+  scheduledAt DateTime
+  completedAt DateTime?
+  hospital    String?
+  batchNo     String?
+  status      VaccineStatus @default(PENDING)
+  note        String?
+  child       Child         @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+enum VaccineStatus {
+  PENDING
+  COMPLETED
+  OVERDUE
+}
+
+model MedicalRecord {
+  id             String   @id @default(cuid())
+  childId        String
+  visitDate      DateTime
+  hospital       String
+  chiefComplaint String
+  diagnosis      String?
+  prescription   String?
+  note           String?
+  createdAt      DateTime @default(now())
+  createdBy      String
+  child          Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+model AllergyProfile {
+  id          String          @id @default(cuid())
+  childId     String
+  allergen    String
+  allergyType AllergyType
+  reaction    String
+  severity    AllergySeverity
+  createdAt   DateTime        @default(now())
+  child       Child           @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+enum AllergyType {
+  FOOD
+  DRUG
+  ENVIRONMENT
+}
+
+enum AllergySeverity {
+  MILD
+  MODERATE
+  SEVERE
+}
+
+model Milestone {
+  id           String            @id @default(cuid())
+  childId      String
+  title        String
+  description  String?
+  category     MilestoneCategory
+  targetAgeMin Int
+  targetAgeMax Int
+  isCustom     Boolean           @default(false)
+  isPreset     Boolean           @default(true)
+  achievedAt   DateTime?
+  achievedNote String?
+  achievedAge  Int?
+  createdAt    DateTime          @default(now())
+  child        Child             @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+enum MilestoneCategory {
+  MOTOR
+  LANGUAGE
+  SOCIAL
+  COGNITIVE
+}
+
+model Reminder {
+  id            String     @id @default(cuid())
+  childId       String?
+  familySpaceId String
+  title         String
+  triggerAt     DateTime
+  repeatRule    RepeatRule @default(ONCE)
+  isCompleted   Boolean    @default(false)
+  completedAt   DateTime?
+  isSystem      Boolean    @default(false)
+  createdBy     String
+  createdAt     DateTime   @default(now())
+  child         Child?     @relation(fields: [childId], references: [id], onDelete: SetNull)
+}
+
+enum RepeatRule {
+  ONCE
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id])
+}
+
+enum NotificationType {
+  ANOMALY_ALERT
+  PROACTIVE_INSIGHT
+  REPORT_READY
+  VACCINE_REMINDER
+  CUSTOM_REMINDER
+  SYSTEM
+}
+
+model ChildMemory {
+  id                String   @id @default(cuid())
+  childId           String   @unique
+  profileSummary    String
+  parentPreferences Json     @default("{}")
+  updatedAt         DateTime @updatedAt
+  child             Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+model ConversationContext {
+  id        String   @id @default(cuid())
+  childId   String
+  sessionId String
+  role      String
+  content   String
+  summary   String?
+  createdAt DateTime @default(now())
+  @@index([childId, createdAt])
+}
+
+model AISkill {
+  id              String               @id @default(cuid())
+  name            String               @unique
+  description     String
+  triggerKeywords String[]
+  triggerSemantic String?
+  inputSchema     Json
+  outputFormat    Json
+  skillType       SkillType            @default(CUSTOM)
+  status          SkillStatus          @default(ENABLED)
+  apiEndpoint     String?
+  queryLogic      String?
+  lastInvokedAt   DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  invocationLogs  SkillInvocationLog[]
+}
+
+enum SkillType {
+  BUILTIN
+  CUSTOM
+}
+
+enum SkillStatus {
+  ENABLED
+  DISABLED
+}
+
+model SkillInvocationLog {
+  id            String   @id @default(cuid())
+  skillId       String
+  childId       String?
+  triggerReason String   @db.VarChar(100)
+  inputSummary  String?
+  outputSummary String?  @db.VarChar(200)
+  durationMs    Int
+  success       Boolean  @default(true)
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+  skill         AISkill  @relation(fields: [skillId], references: [id])
+  @@index([skillId, createdAt])
+}
+
+model ProactiveInsight {
+  id           String      @id @default(cuid())
+  childId      String
+  type         InsightType
+  title        String
+  body         String
+  dataEvidence Json?
+  isRead       Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  child        Child       @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+enum InsightType {
+  ANOMALY_WEIGHT
+  ANOMALY_SLEEP
+  ANOMALY_MOOD
+  ANOMALY_FEED
+  MILESTONE_REMINDER
+  VACCINE_OVERDUE
+  WEEKLY_HIGHLIGHT
+  DEVELOPMENT_NODE
+}
+
+model GrowthReport {
+  id          String       @id @default(cuid())
+  childId     String
+  type        ReportType
+  periodStart DateTime
+  periodEnd   DateTime
+  content     Json
+  aiNarrative String
+  status      ReportStatus @default(GENERATING)
+  pdfUrl      String?
+  createdAt   DateTime     @default(now())
+  child       Child        @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+enum ReportType {
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+
+enum ReportStatus {
+  GENERATING
+  READY
+  FAILED
+}
+
+model SceneHistory {
+  id                String   @id @default(cuid())
+  childId           String
+  sceneType         String
+  suggestionSummary String
+  userActions       Json     @default("{}")
+  createdAt         DateTime @default(now())
+  child             Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  @@index([childId, sceneType, createdAt])
+}
+
+model ExportTask {
+  id          String       @id @default(cuid())
+  childId     String
+  requestedBy String
+  format      ExportFormat
+  status      ExportStatus @default(PENDING)
+  fileUrl     String?
+  expiresAt   DateTime?
+  createdAt   DateTime     @default(now())
+}
+
+enum ExportFormat {
+  PDF
+  JSON
+}
+
+enum ExportStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+model UserPreference {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  pushNotificationToken String?
+  browserPushEnabled    Boolean  @default(false)
+  suppressedAlertTypes  String[]
+  user                  User     @relation(fields: [userId], references: [id])
+}
