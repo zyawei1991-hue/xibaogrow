@@ -38,6 +38,7 @@ services:
       JWT_REFRESH_SECRET: change_refresh_secret_in_production
       LLM_API_KEY: your_llm_api_key_here
       LLM_BASE_URL: https://api.openai.com/v1
+      AMAP_KEY: ${AMAP_KEY:-}
       PORT: 4000
     depends_on:
       postgres:

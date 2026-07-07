@@ -13,6 +13,8 @@ import RemindersPage from './pages/RemindersPage'
 import FamilyPage from './pages/FamilyPage'
 import SettingsPage from './pages/SettingsPage'
 import SceneAssistantPage from './pages/SceneAssistantPage'
+import EventsPage from './pages/EventsPage'
+import EventDetailPage from './pages/EventDetailPage'
 import Layout from './components/Layout'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
@@ -28,6 +30,8 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
           <Route index element={<DashboardPage />} />
+          <Route path="events" element={<EventsPage />} />
+          <Route path="events/:eventId" element={<EventDetailPage />} />
           <Route path="child/:id/growth" element={<GrowthPage />} />
           <Route path="child/:id/daily" element={<DailyLogPage />} />
           <Route path="child/:id/vaccines" element={<VaccinePage />} />

@@ -16,6 +16,7 @@ import notificationsRoutes from './routes/notifications'
 import aiRoutes, { sceneRouter as aiSceneRoutes } from './routes/ai'
 import reportsRoutes from './routes/reports'
 import skillsRoutes from './routes/skills'
+import eventsRoutes from './routes/events'
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -40,6 +41,7 @@ app.use('/api/children', healthRoutes)
 app.use('/api/children', remindersRoutes)
 app.use('/api/notifications', notificationsRoutes)
 app.use('/api/ai', aiRoutes)
+app.use('/api/events', eventsRoutes)
 app.use('/api/children', reportsRoutes)
 app.use('/api/children', aiSceneRoutes)
 app.use('/api/skills', skillsRoutes)
